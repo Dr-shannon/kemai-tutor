@@ -1,0 +1,28 @@
+[project]
+name = "kemai-tutor"
+version = "0.1.0"
+description = "课脉：基于 LangGraph 与 RAG 的课程助教 Agent"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.5",
+    "pydantic-settings>=2.16.4",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.2",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
