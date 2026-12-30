@@ -1,0 +1,41 @@
+name: kemai-tutor
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: kemai
+      POSTGRES_USER: kemai
+      POSTGRES_PASSWORD: kemai_local_demo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kemai -d kemai"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      KEMAI_DATABASE_URL: postgresql+psycopg://kemai:kemai_local_demo@db:5432/kemai
+      KEMAI_SEED_DEMO_DATA: "true"
+      KEMAI_LLM_PROVIDER: ${KEMAI_LLM_PROVIDER:-demo}
+      KEMAI_LLM_API_KEY: ${KEMAI_LLM_API_KEY:-}
+      KEMAI_LLM_BASE_URL: ${KEMAI_LLM_BASE_URL:-}
+      KEMAI_LLM_MODEL: ${KEMAI_LLM_MODEL:-gpt-4o-mini}
+      KEMAI_LLM_DISABLE_THINKING: ${KEMAI_LLM_DISABLE_THINKING:-false}
+      KEMAI_EMBEDDING_PROVIDER: ${KEMAI_EMBEDDING_PROVIDER:-hash}
+      KEMAI_EMBEDDING_MODEL: ${KEMAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      KEMAI_EMBEDDING_DIMENSION: "384"
+      KEMAI_LOG_LEVEL: INFO
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
